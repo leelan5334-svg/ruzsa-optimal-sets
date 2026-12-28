@@ -1,0 +1,7 @@
+cff-version: "1.2.0"
+message: "Please credit ruzsa-optimal-sets, link to https://github.com/leelan5334-svg/ruzsa-optimal-sets and indicate whether you made changes. See ATTRIBUTION.md for examples."
+type: "software"
+title: "Ruzsa 最优集合计数 (ruzsa-optimal-sets)"
+authors: [{"name": "ruzsa-optimal-sets"}]
+repository-code: "https://github.com/leelan5334-svg/ruzsa-optimal-sets"
+url: "https://github.com/leelan5334-svg/ruzsa-optimal-sets"

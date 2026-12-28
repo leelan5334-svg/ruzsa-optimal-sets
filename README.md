@@ -30,3 +30,11 @@ python -B -X utf8 tools/check_lean.py --replay all
 [本轮检查记录](review/checks.txt)包含 172 项具名定理的导出指纹和 6 个检查程序对相同证明项的验收结果。[有限计算](review/computations.txt)另列。证明的范围以数学定义及实际导出的声明为准。
 
 研究、证明整理和代码有 AI 参与。本记录不作首创性、平台验收或同行评审认定。相关出处随各篇正文列出。[依赖许可](licenses)保留原有归属。
+
+## 使用许可与署名
+
+原创代码和 Lean 证明采用 [Apache-2.0](LICENSE)，原创论文、图表与说明采用 [CC BY 4.0](legal/CC-BY-4.0.txt)。两者都允许商用、修改和再分发。第三方材料沿用原许可。
+
+> [ruzsa-optimal-sets](https://github.com/leelan5334-svg/ruzsa-optimal-sets) · Ruzsa 最优集合计数 · 未修改
+
+改编时请将“未修改”换成“已修改”并简述改动。参见[署名示例与第三方来源](ATTRIBUTION.md)、[代码署名声明](NOTICE)和[引用信息](CITATION.cff)。
