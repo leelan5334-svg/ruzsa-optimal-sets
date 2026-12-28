@@ -1,0 +1,628 @@
+% Standalone source. Run Tectonic, or run XeLaTeX twice.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=26mm,bottom=26mm,left=27mm,right=27mm,
+            headheight=14pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,microtype}
+\usepackage[unicode,colorlinks]{hyperref}
+\definecolor{accent}{HTML}{7C4934}
+\definecolor{ink}{HTML}{192D3D}
+\definecolor{quiet}{HTML}{546773}
+\hypersetup{pdftitle={Affine stabilizers of thin additive bases in cyclic groups},pdfauthor={},pdfsubject={Research note},
+            linkcolor=accent,citecolor=accent,urlcolor=accent}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{quiet}\scshape Affine symmetries of additive bases}
+\fancyhead[R]{\small\color{quiet}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[C]{\small\color{quiet}\thepage}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\color{quiet}\thepage}}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{1.2pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.10}
+\emergencystretch=1.3em
+\widowpenalty=9500
+\clubpenalty=9500
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\articletop}{%
+\thispagestyle{opening}
+\noindent{\small\color{accent}\bfseries RESEARCH NOTE}\hfill
+{\small\color{quiet}\sffamily Working draft \enspace / \enspace 27 December 2026}\par
+\vspace{3pt}\noindent{\color{accent}\rule{\linewidth}{1.05pt}}\par
+\vspace{8pt}\noindent{\fontsize{21}{25}\selectfont\color{ink}\bfseries
+Affine stabilizers of thin additive bases\\[2pt]in cyclic groups\par}\vspace{12pt}}
+\newenvironment{summarytext}{\begin{list}{}{\setlength{\leftmargin}{1.5em}%
+   \setlength{\rightmargin}{1.5em}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}}%
+   \item\relax\small\noindent\textcolor{accent}{\textbf{Abstract.}}\enspace}
+   {\end{list}\vspace{2pt}}
+
+\newcommand{\Aff}{\operatorname{Aff}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\G}{\Z/m\Z}
+\newcommand{\vp}{v_p}
+\begin{document}
+\articletop
+\begin{summarytext}
+Suppose every residue modulo $m$ is a sum of two elements of $A$
+in at least one and at most $C$ ordered ways. We prove that the
+affine stabilizer of $A$ has order $O_C(|A|)$, uniformly in the
+modulus. A weighted disjointness lemma for families of prime sets
+allows us to pass from stabilizers of individual points to symmetries
+whose slopes have disjoint supports. Three points distinguish all
+subsets of these maps, while the representation bound limits the
+number of possible images. If $N_m$ counts the distinct subsets
+attaining the Ruzsa number, this gives $N_m\gg\sqrt m\,\varphi(m)$
+for all $m$ and $N_m\gg m^{3/2}/\log\log m$ for large $m$.
+Both estimates are formalized in Lean.
+\end{summarytext}
+
+\section{Counting optimal subsets}
+
+Let $m\ge1$, $G=\G$, and let
+\[
+ r_A(s)=|\{(x,y)\in A^2:x+y=s\}|
+\]
+count ordered pairs, including equal summands. The Ruzsa number
+$R_m$ is the least possible maximum of $r_A$ over all $A\subseteq G$
+with $A+A=G$. Let $N_m$ count the distinct subsets attaining this
+minimum. Distinct affine images count separately. Ding, Li, Li, Niu
+and Zhao~\cite[Problem 5]{DLLNZ} ask for the asymptotic behaviour
+of $\log N_m$ and whether $N_m$ is eventually nondecreasing. We give
+a lower bound for the first question. Neither a matching upper bound
+nor eventual monotonicity is established here.
+
+The affine group consists of maps $g(x)=u_g x+b_g$ with $u_g\in G^\times$
+and $b_g\in G$. Write $H=\{g:gA=A\}$ for the stabilizer.
+Our main estimate concerns all bases of bounded multiplicity.
+
+\begin{theorem}\label{thm:linear}
+For every integer $C\ge1$ there is a constant $K_C$ such that, for
+every $m$ and every $A\subseteq G$ satisfying $1\le r_A(s)\le C$ for
+all $s\in G$, one has
+\[
+                         |H|\le K_C |A|.
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:optimal}
+There is an absolute constant $c>0$ such that
+\[
+       N_m\ge c\sqrt m\,\varphi(m) \qquad (m\ge1).
+\]
+In particular $N_m\gg m^{3/2}/\log\log m$ for sufficiently large $m$,
+and $N_m\gg m^{3/2}$ if the number of distinct prime factors is bounded,
+with a constant depending on that bound.
+\end{corollary}
+
+To see the deduction, put $a_0=|A|$. Counting all ordered sums gives
+\begin{equation}\label{eq:size}
+       m\le a_0^2=\sum_{s\in G}r_A(s)\le Cm,\qquad
+       |B|^2\le C|B+B|\quad(B\subseteq A).
+\end{equation}
+Since $r_{gA}(u_gs+2b_g)=r_A(s)$, the orbit of any optimal $A$
+consists of optimal sets. As observed in~\cite[Remark 5.1]{DLLNZ},
+\begin{equation}\label{eq:orbit}
+                N_m\ge \frac{m\varphi(m)}{|H|}.
+\end{equation}
+An absolute upper bound on $R_m$ is known, in particular $128$
+by Ding, Sun and Zhao~\cite{DSZ}. Section~\ref{sec:uniform} includes
+a separate proof with the less economical constant $4608$.
+Apply Theorem~\ref{thm:linear} and \eqref{eq:size} with such a fixed
+$C$ to \eqref{eq:orbit}. The remaining statements follow from the
+classical bound $m/\varphi(m)=O(\log\log m)$~\cite{RS} and the
+product formula for $\varphi$. We also give an elementary proof of
+the required estimate in Section~\ref{sec:totient}.
+
+For moderate moduli a second bound has more accessible constants.
+Let $\omega(m)$ denote the number of distinct prime factors of $m$.
+
+\begin{theorem}\label{thm:finite}
+Under the assumptions of Theorem~\ref{thm:linear} we have
+\begin{equation}\label{eq:finiteH}
+          |H|\le4C^4\,4^{\omega(m)}|A|.
+\end{equation}
+For every $m\ge1$ this gives
+\begin{align}
+ m\varphi(m)^2 &\le16R_m^9\,16^{\omega(m)}N_m^2,\label{eq:num1}\\
+ m^3 &\le16R_m^9\,64^{\omega(m)}N_m^2.\label{eq:num2}
+\end{align}
+For odd primes $p$ one has $p(p-1)^2\le R_pN_p^2$.
+\end{theorem}
+
+We prove Theorem~\ref{thm:finite} first. The proof introduces the two
+ingredients used again in the uniform estimate, namely concentration
+modulo divisors of $m$ and control of the principal units.
+
+\section{Fixed points and principal units}
+
+Let $T=\{t\in G:A+t=A\}$ and $\tau=|T|$. For fixed $a\in A$,
+the representations $2a=(a+t)+(a-t)$ show that $\tau\le C$.
+Every $t\in T$ is killed by $\tau$. For $a\in A$ let $H_a$ be its
+stabilizer in $H$ and put
+\[
+ S_a=\{p:p\mid m,\ p\ \mbox{prime},\
+              u_g\not\equiv1\pmod p\ \mbox{for some }g\in H_a\}.
+\]
+
+\begin{lemma}\label{lem:concentrate}
+If $p\in S_a\cap S_b$, then $\tau(a-b)\equiv0\pmod p$.
+For any set $D$ of prime divisors of $m$, put
+$d=\prod_{p\in D}p$ and $A_D=\{a\in A:D\subseteq S_a\}$. Then
+\[
+ |A_D|^2\le C\tau m/d .
+\]
+If all $p\in D$ exceed $C$, this improves to $|A_D|^2\le Cm/d$.
+\end{lemma}
+\begin{proof}
+Choose $g(x)=a+u(x-a)$ and $f(x)=b+v(x-b)$ in the respective
+stabilizers with $u,v\not\equiv1\pmod p$. Direct subtraction gives
+\[
+                   g(f(x))-f(g(x))=(u-1)(v-1)(a-b).
+\]
+Both compositions map $A$ onto itself. Their constant difference is
+therefore in $T$. Multiplication by $\tau$ and cancellation modulo
+$p$ give the first assertion. Thus $\tau z$ is constant modulo $d$
+on $A_D+A_D$. For representatives $0\le z<m$, the integers $\tau z$
+are distinct in $[0,\tau m)$, with at most $\tau m/d$ in one residue
+class. Use \eqref{eq:size}. When all primes exceed $C$ they are
+coprime to $\tau$ and we can count the $z$ themselves modulo $d$.
+\end{proof}
+
+Call a unit $u$ \emph{principal} here if $u\equiv1\pmod p$ for all
+$p\mid m$ prime, and also $u\equiv1\pmod4$ when $4\mid m$.
+
+\begin{lemma}\label{lem:reflection}
+For a principal unit $u$ one has
+\[
+                        \langle u\rangle=1+(u-1)G .
+\]
+In particular $2-u$ is a power of $u$. For each $a\in A$ the
+subgroup of $H_a$ with principal slopes has order at most $C^2$.
+\end{lemma}
+\begin{proof}
+The case $u=1$ is immediate for the first statement. Otherwise let
+$t$ be the multiplicative order and take the positive representative
+$U=1+[(u-1)]_m$, using brackets for the least nonnegative residue.
+For an odd prime power $p^e$ exactly dividing $m$, lifting the exponent
+gives $\vp(U^t-1)=\vp(U-1)+\vp(t)$. The same identity holds at
+$p=2$ for $e\ge2$ because $U\equiv1\pmod4$. For $2$ exactly dividing
+$m$ use $2\mid U-1$. These assertions imply $m\mid t(U-1)$.
+The additive image $(u-1)G$ has size at most $t$. The $t$ distinct
+values $u^i-1$, $0\le i<t$, all belong to that image by the geometric
+sum identity. This gives equality and hence the power $2-u$.
+The extra condition at four matters. For $m=8,u=3$ the powers are
+$1,3$ and do not include $7$.
+
+Now for $g\in H_a$ with principal slope, some power maps any $x\in A$
+to $a+(2-u_g)(x-a)=2x-g(x)$. Thus $g(x)$ is among the at most $C$
+possible first summands representing $2x$. Fix $x,y\in A$ with
+$x+y=2a+1$. Then
+\begin{equation}\label{eq:twopoints}
+                    g(x)+g(y)-2a=u_g .
+\end{equation}
+Since $g$ fixes $a$, these two images determine the map, leaving at
+most $C^2$ possibilities.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Partition $A$ according to $S_a$ and take a largest class with
+common set $D$. Its size is at least $|A|/2^{\omega(m)}$. Thus by
+Lemma~\ref{lem:concentrate} and \eqref{eq:size},
+\[
+             m/4^{\omega(m)}\le C\tau m/d,\qquad
+             d=\prod_{p\in D}p\le C^2 4^{\omega(m)} .
+\]
+For an $a$ in this class, the homomorphism on $H_a$ recording the
+slope modulo each $p\in D$, and modulo four if needed, has image of
+size at most $4d$. Its kernel has principal slopes by the definition
+of $S_a$. Lemma~\ref{lem:reflection} yields $|H_a|\le4dC^2$, and
+the orbit of $a$ lies in $A$. This proves \eqref{eq:finiteH}.
+Taking $C=R_m$ for an optimal set and applying \eqref{eq:orbit} and
+\eqref{eq:size} gives \eqref{eq:num1}. Now use
+$\varphi(m)\ge m/2^{\omega(m)}$ for \eqref{eq:num2}.
+
+For an odd prime $p$, all nonzero residues form a basis, so
+$R_p\le p-1$ and $\tau<p$. By Lemma~\ref{lem:concentrate} at most
+one $a$ can have $p\in S_a$. There are at least two points by
+\eqref{eq:size}. At any other point the stabilizer is trivial, so
+$|H|\le |A|$. Substitution proves the assertion for primes.
+\end{proof}
+
+\section{Disjoint sets of large primes}
+
+We use the shrinking argument for spread families~\cite{FKNP,MNSZ}.
+Here the labels have unequal weights and there is no bound on the
+number of labels per set. An indexed family retains all multiplicities.
+Put $w(E)=\prod_{p\in E}p$, including $w(\varnothing)=1$.
+
+\begin{lemma}\label{lem:spread}
+For positive integers $C,k$ there is a threshold $B$ with the following
+property. Let $U$ be a finite set of integers greater than $B$. Suppose
+$n>0$ nonempty sets $F_i\subseteq U$, repetitions allowed, satisfy
+\begin{equation}\label{eq:spread}
+             \abs{\{i:E\subseteq F_i\}}^2 w(E)\le (Cn)^2
+                     \qquad(E\subseteq U).
+\end{equation}
+Then $k$ of these sets are pairwise disjoint.
+\end{lemma}
+
+\begin{proof}
+For $j\ge0$ put
+\[
+ \begin{aligned}
+ T_j&=k(j+100)(j+101),& X_j&=(2C+4)k(j+100)^2,\\
+ p_j&=k^{-1}(1/100-1/(j+100)),& M_j&=2^{8X_j^9}.
+ \end{aligned}
+\]
+Take $B=M_0$. We have $p_0=0$, $p_{j+1}-p_j=1/T_j$, $p_j<1/k$
+and $M_{j+1}\le M_j^2$ since $(101/100)^{18}<2$. In a single step write
+$T=T_j$, $X=X_j$ and $M=M_j$. Then $2T\le X$ and $CT\le X$.
+
+Suppose $w(D)\le M^2$ and $s=|D|$. We claim that $X^{2(s+1)}\le M$.
+If $s+1\le4X^8$, use $X\le2^X$. Otherwise at most $X^8$ elements
+of $D$ are smaller than $X^8$. At least $(s+1)/2$ elements are left,
+so $X^{4(s+1)}\le w(D)\le M^2$. Consequently
+\begin{equation}\label{eq:charge}
+            b^2 M\le (Cn)^2\quad\Longrightarrow\quad 2^s T^s T b\le n
+\end{equation}
+for $b\ge0$, since $(2T)^sTC\le X^{s+1}\le\sqrt M$.
+
+Allow a surviving index set $S$ of size at most $n$. Suppose its
+members satisfy \eqref{eq:spread} with the original $n$ and have
+weights at most $M_{j+1}$. Include each element of $U$ in $W$
+independently with probability $\delta=1/T$. For each $i\in S$ choose
+$a\in S$ with $F_a\subseteq W\cup F_i$ minimizing $|F_a\setminus W|$,
+and put $R_i=F_a\setminus W$. Discard $i$ if $w(R_i)>M$, otherwise
+replace $F_i$ by $R_i$. As $R_i\subseteq F_i$, \eqref{eq:spread}
+persists. Indices remain separate even if their new sets coincide.
+
+To bound the expected loss, encode a discarded pair $(W,i)$ by
+$(V,R_i)$ with $V=W\cup R_i$. For each possible $V$ fix any one
+member $D_V$ of the current family contained in $V$. Then
+$R_i\subseteq D_V$. Indeed $D_V$ was a candidate in the minimization,
+and $D_V\setminus W\subseteq R_i$, forcing equality. From the code we
+recover $W=V\setminus R_i$. The $b$ possible indices all had
+$R_i\subseteq F_i$, giving $b^2M\le(Cn)^2$ by \eqref{eq:spread}.
+Writing $\pi(V)$ for the probability of drawing precisely $V$, we have
+\[
+ \pi(V\setminus R_i)\le T^{|R_i|}\pi(V)\le T^s\pi(V),
+ \qquad s=|D_V|.
+\]
+There are at most $2^s$ choices of the residual set for this $V$.
+Use \eqref{eq:charge} with $D=D_V$, since $w(D_V)\le M_{j+1}\le M^2$.
+Summing over $V$ bounds the expected number of discarded indices by
+$n/T$.
+
+We now prove by induction on $j$ that, for a family of weight at most
+$M_j$ satisfying \eqref{eq:spread} on $S$, a random subset of $U$
+of independent density $p_j$ contains some member with probability
+at least $|S|/n-p_j$. For $j=0$ every surviving set is empty.
+For the step, perform the preceding shrinkage and then sample
+independently at density $p_j$. If this sample contains a surviving
+$R_i$, its union with $W$ contains the original $F_a$. Applying
+induction conditionally and averaging gives the lower bound
+$|S|/n-\delta-p_j$. The union has independent density
+$\delta+p_j-\delta p_j\le p_{j+1}$. The event is increasing.
+
+Choose $j$ large enough for the initial family and colour each element
+of $U$ independently and uniformly with $k$ colours. Each colour class
+misses the family with probability at most $p_j<1/k$. Some colouring
+therefore hits the family in every class. The chosen members are
+nonempty, so the indices are distinct.
+\end{proof}
+
+\section{From residues to prime-power coordinates}
+
+For $g\in H$ write
+\[
+ P(g)=\{p:p\mid m,\ p\ \mbox{prime},\ u_g\not\equiv1\pmod p\}.
+\]
+The $q$-coordinate means reduction modulo the full power $q^{v_q(m)}$.
+We allow a single exceptional coordinate on which several maps act
+by translations. This saves a separate step cancelling translations.
+
+\begin{lemma}\label{lem:lift}
+Suppose $(2r+1)r$ elements of $H$ each have a fixed point, have
+slope one modulo four if $4\mid m$, and have pairwise disjoint
+nonempty sets $P(g)$. There exist $r$ maps $g_i\in H$ and pairwise
+disjoint prime sets $D_i$, with $P(g_i)\cap D_i\ne\varnothing$,
+such that $g_i$ is the identity outside $D_i$ except possibly for
+a translation on a common coordinate outside all $D_i$.
+\end{lemma}
+
+\begin{proof}
+For each original $g$ set $p=\min P(g)$ and take a prime $\ell$
+dividing the order of $u_g$ modulo $p$. Thus $\ell<p$. Raise $g$
+to the power $\prod_{q\mid m,\ q\ne\ell}q^{v_q(m)}$, with $q$ prime.
+The slope is still nontrivial modulo $p$. For $q\notin P(g)$ the
+original slope is one modulo $q$. Successive uses of the geometric
+sum identity give $u_g^{q^s}\equiv1\pmod{q^s}$, since each new
+geometric sum is divisible by $q$. Thus the powered map is the
+identity outside $P(g)\cup\{\ell\}$, using its fixed point to
+control the translation. Keep the original sets $P(g)$ as labels.
+
+If an extra prime $\ell$ occurs more than $2r$ times, form $r$
+disjoint pairs in that group. On the $\ell$-coordinate both slopes
+$u,v$ are principal. By comparability of ideals modulo a prime power
+we may assume $v-1$ is a multiple of $u-1$.
+Lemma~\ref{lem:reflection} gives $v=u^b$. Compose the second map
+with the inverse $b$-th power of the first. This leaves a translation
+at $\ell$ and preserves the nontrivial slope at the second map's
+chosen prime. Use the union of their labels for $D_i$. If $\ell$
+does not divide $m$, there is no extra coordinate to treat.
+
+Otherwise select a map with largest remaining $\ell$ and take
+$D_i=P(g)\cup\{\ell\}$. Remove all maps with the same extra prime
+and all whose label contains $\ell$. This removes at most $2r+1$
+maps. No remaining extra prime belongs to $P(g)$, since all of them
+are at most $\ell<\min P(g)$. This selection can be repeated $r$
+times, giving disjoint sets as claimed.
+\end{proof}
+
+\begin{lemma}\label{lem:cube}
+Under the conclusion of Lemma~\ref{lem:lift}, $2^r\le C^3$.
+\end{lemma}
+\begin{proof}
+Put $\Delta_i(x)=g_i(x)-x$. In every coordinate we have
+$(u_i-1)\Delta_j(x)=0$ for $i\ne j$, including the common translation
+coordinate where all slopes are one. Applying the maps indexed by
+$I\subseteq [r]$ in succession to $x\in A$ therefore gives
+\[
+      f_I(x)=x+\sum_{i\in I}\Delta_i(x)\in A,\qquad
+      f_I(x)+f_{I^c}(x)=x+f_{[r]}(x).
+\]
+For fixed $x$ there are at most $C$ possible values of $f_I(x)$.
+Choose $a,x,y\in A$ with $x+y=2a+1$. Then
+\[
+       f_I(x)+f_I(y)-2f_I(a)=1+\sum_{i\in I}(u_i-1).
+\]
+If two subsets differ at $i$, reduction modulo a prime in
+$P(g_i)\cap D_i$ distinguishes their right-hand sides. The triples
+of values at $x,y,a$ thus distinguish all $2^r$ subsets.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear}]
+Put $r=1+\floor{\log_2(C^3)}$, $k=(2r+1)r$, and choose $B\ge4$
+as in Lemma~\ref{lem:spread}. Suppose $|H|>|A|B!C^2$. For each
+$a\in A$, label $g\in H$ by $(g(a),[u_g]_m\bmod B!)$. Some class has
+more than $C^2$ elements. Taking their quotients by a fixed member
+of the class gives distinct elements of $H_a$ whose slopes are one
+modulo every prime divisor of $m$ at most $B$ and also modulo four
+if $4\mid m$. By Lemma~\ref{lem:reflection} some such element $h_a$
+has $P(h_a)\ne\varnothing$.
+
+Take $F_a=P(h_a)\subseteq S_a$. Lemma~\ref{lem:concentrate} and
+$\tau\le C$ give
+\[
+ \abs{\{a\in A:D\subseteq F_a\}}^2w(D)\le C\tau m\le C^2|A|^2.
+\]
+Lemma~\ref{lem:spread} provides $k$ pairwise disjoint labels.
+Lemmas~\ref{lem:lift} and \ref{lem:cube} imply $2^r\le C^3$, contrary
+to the definition of $r$. This proves the assertion with $K_C=B!C^2$.
+\end{proof}
+
+
+\section{An elementary absolute bound}\label{sec:uniform}
+
+For completeness, the following construction makes the growth
+consequence of Theorem~\ref{thm:finite} independent of any external
+bound on $R_m$. The constant is deliberately loose. Finite-field
+curves also appear in the literature on this problem, including
+the sharper work~\cite{DSZ}.
+
+\begin{proposition}\label{prop:curves}
+For every positive integer $m$, $R_m\le4608$.
+\end{proposition}
+\begin{proof}
+Let $p\ge11$ be prime. Choose a nonsquare $t$ in $\F_p$ outside
+$\{-1,-3,(-3)^{-1}\}$, possible since $(p-1)/2>3$. Put
+\[
+ D=\{2,1+t,1+t^{-1}\},\qquad
+ S=\{(x,cx^2):x\in\F_p,\ c\in D\}.
+\]
+No two coefficients in $D$, including a repeated one, sum to zero.
+In particular $(1+t)+(1+t^{-1})=(1+t)^2/t\ne0$.
+
+Given $(s,w)$, take $\lambda=1$ if $w-s^2$ is a square, including
+zero, and $\lambda=t$ otherwise. There exists $r$ with
+$r^2=\lambda(w-s^2)$. Taking
+\[
+ x=\frac{s+r}{1+\lambda},\qquad y=\frac{\lambda s-r}{1+\lambda}
+\]
+gives $x+y=s$ and
+$(1+\lambda)x^2+(1+\lambda^{-1})y^2=s^2+r^2/\lambda=w$.
+Thus $S+S=\F_p^2$. For each ordered pair $a,b\in D$ the equation
+$ax^2+b(s-x)^2=w$ has at most two solutions because the leading
+coefficient is nonzero. So every vector has at most $18$ ordered
+representations.
+
+If $m\le4608$ use the entire cyclic group. Otherwise take a prime
+$\floor{\sqrt m}<p\le2\floor{\sqrt m}$ by Bertrand's postulate.
+Then $m\le p^2\le4m$. Use the bijective encoding
+$E(x,y)=[x]_p+p[y]_p$ into the integers in $[0,p^2)$ and put
+$I=\{0,p,p^2,p+p^2\}$. Carrying once in either coordinate gives
+\[
+ E(X)+E(Y)=E(X+Y)+c,\qquad c\in I.
+\]
+Let $A=\{E(X)-i\bmod m:X\in S,\ i\in I\}$. Any target residue has a
+representative $E(W)$ with $W=X+Y$, so subtracting the required
+carry from the first summand proves coverage.
+
+For a representation with shifts $i,j$ and carry $c$, we have
+$E(X+Y)\equiv s+i+j-c\pmod m$. For fixed $i,j,c$ this allows at
+most four integer encodings because $p^2\le4m$. Each corresponding
+vector has at most $18$ representations. The total is at most
+$4^3\cdot4\cdot18=4608$, counting possible duplicates only in the
+upper bound.
+\end{proof}
+
+\subsection*{An explicit route to the growth exponent}
+For each positive integer $b$,
+$b^{\omega(m)}\le b^b m$. Indeed there are at most $b$ prime
+divisors less than $b$, and for each remaining one the factor $b$
+is no larger than the prime itself. Raise \eqref{eq:num2} to an
+integer power $j\ge1$ and use this observation with $b=64^j$.
+By Proposition~\ref{prop:curves},
+\[
+      m^{3j-1}\le(16\cdot4608^9)^j(64^j)^{64^j}N_m^{2j}.
+\]
+For any $\alpha<3/2$ choose $j$ with $3j-1>2j\alpha$. All factors
+independent of $m$ can then be absorbed for large $m$, giving
+\[
+ N_m>m^\alpha\ \ \mbox{eventually},\qquad
+                \liminf_{m\to\infty}\frac{\log N_m}{\log m}\ge\frac32 .
+\]
+This deduction uses neither the weighted disjointness argument nor
+the sharper external estimate for the Ruzsa number.
+
+\section{An elementary totient estimate}\label{sec:totient}
+
+We give an independent proof of the estimate used in
+Corollary~\ref{cor:optimal}. Suppose $\log m\ge5$ and set
+$X=\ceil{\log m}+4$. Let $P$ be the set of prime divisors of $m$.
+For each $1\le t\le X$ the product of its distinct prime factors
+is at most $t$. Counting multiples and using $\log m\le X$ gives
+\[
+ X\sum_{p\in P}\frac{\log p}{p}
+ \le \sum_{p\in P}(\floor{X/p}+1)\log p
+ \le X\log X+\log m\le 2X\log X .
+\]
+Put $Q=\prod_{p\in P}p$ and $Z=\sum_{d\mid Q}1/d
+=\prod_{p\in P}(1+1/p)$. The contribution of the divisors containing
+a given $p$ to $Z$ is exactly $Z/(p+1)$. Thus
+\[
+ \sum_{d\mid Q}\frac{\log d}{d}
+     = Z\sum_{p\in P}\frac{\log p}{p+1}\le 2Z\log X .
+\]
+The terms with $d>X^4$ contribute at most half the mass of $Z$.
+Bounding the other half by a harmonic sum over all positive integers
+up to $X^4$ yields
+\[
+                 Z\le 2\sum_{t=1}^{X^4}\frac1t
+                   \le 2(1+4\log X)\le10\log X .
+\]
+Finally, each correction factor exceeds one, so
+\[
+ \frac m{\varphi(m)}
+     =Z\prod_{p\in P}\frac{p^2}{p^2-1}
+     \le Z\prod_{t=2}^m\frac{t^2}{t^2-1}
+     = Z\frac{2m}{m+1}\le 2Z .
+\]
+As $X\le2\log m$, this gives $m\le40\varphi(m)\log\log m$.
+
+\subsection*{A coordinate check for the cancellation step}
+The prime-power condition in Lemma~\ref{lem:lift} is necessary for
+the displacement calculation. To see this, use coordinates modulo
+$32,3,5,7,11$, in this order. Take four affine maps $a,b,c,d$ with
+fixed points $0,1,0,1$, respectively. Their slopes modulo $32$ are
+$5,9,5,5$. On the four odd coordinates each slope is $-1$ at its
+own coordinate and $1$ at the other three. Their four sets $P$ are
+disjoint. Yet, modulo $32$,
+\[
+                     (u_a-1)(c(1)-1)=16\ne0 .
+\]
+Now put $g=a^{-6}\circ b$ and $h=c^{-1}\circ d$. Since
+$5^6\equiv9\pmod{32}$, on that coordinate we get
+\[
+                  g(x)=x+24,\qquad h(x)=x+12 .
+\]
+The translations need not vanish. The mixed terms do vanish,
+so $g(h(x))=h(g(x))=g(x)+h(x)-x$ in the full ring. This example
+tests only the algebraic part of the proof and makes no assumption
+about an optimal basis invariant under the four maps.
+
+\clearpage
+\section{Verification and limitations}
+
+The companion proofs use Lean 4.36.0 and Mathlib. In the namespace
+\texttt{RuzsaOrbit}, the theorems \texttt{totient\_bound} and
+\texttt{finite\_bound} give \eqref{eq:num1} and \eqref{eq:num2}.
+Together with Proposition~\ref{prop:curves} these imply the eventual
+power bound \texttt{main}.
+
+The disjointness lemma is \texttt{Spread.disjoint\_members}.
+The three-point argument is \texttt{Good.team\_bound}. These are used
+in \texttt{Good.linear\_stabilizer}, which proves Theorem~\ref{thm:linear}.
+The files also prove \texttt{uniform\_totient} and \texttt{orbit\_loglog},
+the two bounds of Corollary~\ref{cor:optimal}. The constant supplied
+by disjointness is very large. Theorem~\ref{thm:finite} is better
+suited to calculations at moderate moduli.
+
+Independent checks cover all $680$ multisets of three nonempty
+subsets of a four-element set, including ties in the minimization.
+They also check the example above at all $36\,960$ inputs and the
+divisor identities of Section~\ref{sec:totient} through $m=10\,000$.
+
+A separate exhaustive enumeration through $m=20$ counts all optimal
+subsets before grouping them into affine orbits. Selected rows are
+shown below.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & $R_m$ & $N_m$ & Affine orbits & Largest $|H|$\\
+\midrule
+$16$ & $5$ & $1344$ & $13$ & $4$\\
+$17$ & $5$ & $2992$ & $11$ & $1$\\
+$18$ & $5$ & $864$  & $8$  & $1$\\
+$19$ & $4$ & $114$  & $1$  & $3$\\
+$20$ & $5$ & $640$  & $6$  & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $m=19$ a single orbit gives all $19\cdot18/3=114$ sets.
+The drop from $864$ to $114$ gives no conclusion about eventual
+monotonicity. The present orbit method
+does not estimate how many distinct orbits of optimal sets there
+are as $m$ grows.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{DLLNZ}
+Y.~Ding, H.~Li, J.~Li, W.~Niu and X.~Zhao,
+\href{https://arxiv.org/abs/2606.11069}{Adjacent comparison bounds
+and extremal sets for Ruzsa numbers}, arXiv:2606.11069. See
+Problem~5, Proposition~5.6 and Remark~5.1.
+
+\bibitem{DSZ}
+Y.~Ding, Y.-C.~Sun and L.~Zhao,
+\href{https://arxiv.org/abs/2607.06167}{An improved upper bound
+on the Ruzsa number}, preprint, arXiv:2607.06167. See Theorem~1.1.
+
+\bibitem{FKNP}
+K.~Frankston, J.~Kahn, B.~Narayanan and J.~Park,
+\href{https://arxiv.org/abs/1910.13433}{Thresholds versus fractional
+expectation-thresholds}, arXiv:1910.13433.
+
+\bibitem{MNSZ}
+E.~Mossel, J.~Niles-Weed, N.~Sun and I.~Zadik,
+\href{https://arxiv.org/abs/2209.11347}{A second moment proof of the
+spread lemma}, arXiv:2209.11347.
+
+\bibitem{RS}
+J.~B.~Rosser and L.~Schoenfeld,
+\href{https://denisevellachemla.eu/Rosser-Schoenfeld-1962.pdf}{Approximate
+formulas for some functions of prime numbers}, \emph{Illinois J. Math.}
+\textbf{6} (1962), 64--94. See Theorem~15.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,15 @@
+Reverification started 2026-12-28 UTC. Status lines extracted from the complete run.
+Building tools/verify.py --lean-only
+PASS. Rebuilt all modules with warnings as errors and audited 172 declarations.
+Exported roots 172. Every root is a theorem with a proof.
+Export format 3.1.0. Lean 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9.
+Export 011911c47ddffba5999d47fb913513dc6d4e80c92268886f9fe767c0e7479874 (SHA-256), 305394892 bytes, 5672439 records.
+Counts including dependencies {'axiom': 3, 'ctors': 1021, 'def': 9568, 'opaque': 2, 'quot': 4, 'recs': 934, 'thm': 35690, 'types': 932}.
+Axioms in export: Classical.choice, Quot.sound, propext.
+PASS nanoda_bin, exit 0, 18.2 s. Binary SHA-256 a76bed8bc1091842ea7f85996464687ca3945edc6f8194237bf6963503d2d31b.
+PASS con-leche, exit 0, 12.3 s. Binary SHA-256 5dc6d10f2608e217464b92fbcf823dbff3fc82f80f2610654da5d0b5f58e8538.
+PASS con-ron, exit 0, 22.2 s. Binary SHA-256 d9cfda21442da3b5151da9387cecf7ab64ff6a82cede8f6689a36ab92d204f74.
+PASS leanchecker, exit 0, 46.1 s. Binary SHA-256 51f6b4098bb0d5b4a4de5c5f8501fac0c53d7236137b3f32d56b7e2717d05853.
+PASS leanchecker-paranoid, exit 0, 52.8 s. Binary SHA-256 982581199b1b464b227d78eabcd3ff840aa365a15b264afc9a87448eb2b46c37.
+PASS lean4lean, exit 0, 66.2 s. Binary SHA-256 fd62cbb629b07e0b6a41d1fca2b3fcdfeb69ee6f69055ec891bb0842396011df.
+PASS RuzsaOrbit. 172 theorem roots. 6 proof checkers completed.

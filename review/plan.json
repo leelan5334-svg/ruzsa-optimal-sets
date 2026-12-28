@@ -1,0 +1,23 @@
+{
+  "commands": [
+    "tools/verify.py --lean-only"
+  ],
+  "imports": [
+    "RuzsaOrbit"
+  ],
+  "extra_paths": [],
+  "backend": "verify",
+  "dependency_env": [
+    "RUZSA_PROJECT"
+  ],
+  "count": 172,
+  "checkers": [
+    "nanoda_bin",
+    "con-leche",
+    "con-ron",
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean"
+  ],
+  "bounded": false
+}
